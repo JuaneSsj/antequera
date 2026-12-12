@@ -9,6 +9,10 @@ class DynamicAccessMiddleware:
     def __call__(self, request):
         path = request.path
         
+        # API permissions are enforced by Django REST Framework, not web Route records.
+        if path.startswith('/api/'):
+            return self.get_response(request)
+
         # Ignorar rutas estáticas, admin y autenticación
         if path.startswith('/admin/') or path.startswith('/static/') or path.startswith('/media/') or path.startswith('/login/') or path == '/logout/':
             return self.get_response(request)

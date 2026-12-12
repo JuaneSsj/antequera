@@ -227,16 +227,13 @@ class ClientImage(models.Model):
         return f"Image for {self.client.full_name} on {self.date}"
 
 class BusinessProfile(models.Model):
+    singleton_key = models.PositiveSmallIntegerField(default=1, unique=True, editable=False)
     description = models.TextField("Descripción de la empresa", help_text="Breve descripción para el pie de página")
     instagram_profile = models.URLField("Perfil de Instagram", blank=True)
     tiktok_profile = models.URLField("Perfil de TikTok", blank=True)
     
     def save(self, *args, **kwargs):
-        # Ensure only one instance exists
-        if not self.pk and BusinessProfile.objects.exists():
-            # If we're trying to save a new one but one exists, just update the existing one?
-            # Or simpler: allow multiple but we only use the first one. Let's stick to simple models.
-            pass 
+        self.singleton_key = 1
         super().save(*args, **kwargs)
 
     def __str__(self):
